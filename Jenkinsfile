@@ -57,18 +57,12 @@ pipeline {
         }
 
         stage('Snyk Security') {
-//             TEMP: run Snyk on feature branch for testing
-//             when {
-//                 expression { isReleaseTag() || isReleaseBranch() }
-//             }
+            when {
+                expression { isReleaseTag() || isReleaseBranch() }
+            }
             steps {
                 script {
-                    // // Invoke Snyk for each Gradle sub project we wish to scan
-                    // def modulesToScan = ['contracts', 'workflows']
-                    // modulesToScan.each { module ->
-                    //     snykSecurityScan(env.SNYK_TOKEN, "--sub-project=$module --configuration-matching='^runtimeClasspath\$' --prune-repeated-subdependencies --debug --remote-repo-url='${env.GIT_URL}' --target-reference='${env.BRANCH_NAME}' --project-tags=Branch='${env.BRANCH_NAME.replaceAll("[^0-9|a-z|A-Z]+","_")}'", false, true)
-                    // }
-
+                    // Invoke Snyk for each Gradle sub project we wish to scan
                     snykCordaScan(
                             snykTokenId: "${env.SNYK_API_KEY}",
                             monitor: true,
@@ -92,17 +86,6 @@ pipeline {
                 sh "./gradlew integrationTest --info"
             }
         }
-
-        // stage('Freighter Tests') {
-        //     when {
-        //         expression { params.RUN_FREIGHTER_TESTS }
-        //     }
-        //     steps {
-        //         timeout(60) {
-        //             sh './gradlew freighterTest -Si --no-daemon'
-        //         }
-        //     }
-        // }
 
         stage('Publish to Artifactory') {
             when {
