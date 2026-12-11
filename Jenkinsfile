@@ -9,7 +9,10 @@ pipeline {
         dockerfile {
             filename '.ci/Dockerfile'
             additionalBuildArgs "--build-arg USER=stresstester"
-            args '-v /var/run/docker.sock:/var/run/docker.sock --group-add 999'
+            // Share the host's /tmp/snyk folder with this container (read-only, same path).
+            // The Snyk plugin used by snykCordaScan downloads the Snyk CLI to /tmp/snyk on the host,
+            // but runs it inside this container; without this mount the CLI is not found here.
+            args '-v /var/run/docker.sock:/var/run/docker.sock --group-add 999 -v /tmp/snyk:/tmp/snyk:ro'
         }
     }
     options { timestamps() }
